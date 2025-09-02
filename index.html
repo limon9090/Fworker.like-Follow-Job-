@@ -1,0 +1,578 @@
+<!DOCTYPE html>
+<html lang="bn" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fworker - Like Follow Work</title>
+    <!-- Font Awesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"/>
+    
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap');
+        @import url('https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap');
+
+        :root {
+            --primary-color: #7B1FA2; /* Jam Color */
+            --light-primary: #EDE7F6; /* Light Purple */
+            --background-body: #F3E5F5; /* Lighter Purple Background */
+            --card-bg: #ffffff;
+            --text-dark: #424242;
+            --text-light: #757575;
+            --border-color: #E1BEE7; /* Purple Border */
+            --shadow: 0 8px 25px rgba(0, 0, 0, 0.08);
+            --warning-color: #FFA000; /* Amber for Warning */
+            --warning-light: #FFECB3;
+        }
+
+        [data-theme="dark"] {
+            /* Dark theme styles can be added here */
+            --primary-color: #BA68C8; /* Lighter Jam for Dark */
+            --light-primary: #4A148C; /* Darker Purple */
+            --background-body: #212121;
+            --card-bg: #303030;
+            --text-dark: #E0E0E0;
+            --text-light: #BDBDBD;
+            --border-color: #6A1B9A;
+        }
+        
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        body {
+            font-family: 'Hind Siliguri', 'Poppins', sans-serif;
+            background: var(--background-body);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+        
+        .mobile-container {
+            width: 375px; height: 812px; border-radius: 40px;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.2); position: relative;
+            background-color: var(--background-body); overflow: hidden;
+            display: flex; flex-direction: column;
+        }
+
+        .page-header {
+            display: flex; align-items: center; padding: 15px 20px;
+            min-height: 70px; background: var(--light-primary); flex-shrink: 0;
+            border-bottom: 1px solid var(--border-color);
+        }
+        .page-header .back-btn { font-size: 22px; color: var(--text-dark); text-decoration: none; }
+        .page-header h2 { font-size: 20px; font-weight: 600; color: var(--primary-color); margin: 0 auto; transform: translateX(-12px); }
+        
+        .guide-page-wrapper {
+            flex-grow: 1; overflow-y: auto; padding: 20px;
+        }
+        .guide-page-wrapper::-webkit-scrollbar { display: none; }
+
+        /* Tab Navigation - Horizontal Scroll */
+        .task-tabs {
+            display: flex; /* Use flexbox */
+            overflow-x: auto; /* Enable horizontal scrolling */
+            -webkit-overflow-scrolling: touch; /* Smooth scrolling on iOS */
+            gap: 10px;
+            margin-bottom: 20px;
+            padding-bottom: 5px; /* Add some padding for scrollbar if visible */
+        }
+        .task-tabs::-webkit-scrollbar {
+            height: 4px; /* Adjust scrollbar height */
+        }
+        .task-tabs::-webkit-scrollbar-thumb {
+            background: var(--primary-color);
+            border-radius: 10px;
+        }
+        .task-tabs::-webkit-scrollbar-track {
+            background: var(--light-primary);
+        }
+
+        .tab-btn {
+            flex-shrink: 0; /* Prevent buttons from shrinking */
+            min-width: 100px; /* Ensure a minimum width for buttons */
+            background: var(--card-bg); border: 1.5px solid var(--border-color);
+            color: var(--text-light); padding: 12px; border-radius: 10px;
+            font-size: 14px;
+            font-weight: 600; cursor: pointer; display: flex;
+            align-items: center; justify-content: center; gap: 8px; transition: all 0.3s ease;
+            text-align: center;
+        }
+        .tab-btn.active { background: var(--primary-color); color: white; border-color: var(--primary-color); }
+
+        /* Tab Content */
+        .task-content { display: none; }
+        .task-content.active { display: block; }
+
+        .info-card {
+            background: var(--card-bg); border-radius: 15px;
+            margin-bottom: 20px; padding: 20px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.06);
+            border: 1px solid var(--border-color);
+        }
+        .info-card h3 { font-size: 18px; font-weight: 700; color: var(--text-dark); margin-bottom: 15px; }
+        .info-card p { font-size: 14px; color: var(--text-light); line-height: 1.7; margin-bottom: 15px; }
+        .link-button {
+            display: flex; align-items: center; gap: 12px;
+            padding: 12px 15px; border-radius: 10px; background: var(--light-primary);
+            color: var(--primary-color); text-decoration: none; font-weight: 600;
+            font-size: 14px; transition: background 0.2s ease, color 0.2s ease;
+        }
+        .link-button:hover { background: var(--primary-color); color: white; }
+        .link-button i { font-size: 18px; }
+        .link-button:not(:last-child) { margin-bottom: 12px; }
+
+        .notice-card { background: var(--warning-light); border: 1px solid var(--warning-color); }
+        .notice-card h3 { color: var(--warning-color); }
+        .notice-card .copy-wrapper {
+            background: var(--card-bg); padding: 10px 15px; border-radius: 10px;
+            display: flex; align-items: center; justify-content: space-between;
+        }
+        .notice-card .code { font-weight: 700; font-size: 16px; color: var(--primary-color); }
+        .copy-btn {
+            background: var(--primary-color); color: white; border: none; padding: 5px 12px;
+            border-radius: 6px; cursor: pointer; font-size: 12px;
+        }
+
+        .notice-btn { width: 100%; background: var(--warning-light); border: 1px solid var(--warning-color); color: var(--warning-color); }
+        .notice-btn:hover { background: var(--warning-color); color: white; }
+
+        /* Modal Styles */
+        #notice-modal {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.6); z-index: 100;
+            display: flex; justify-content: center; align-items: center;
+            opacity: 0; pointer-events: none; transition: opacity 0.3s ease;
+        }
+        #notice-modal.active { opacity: 1; pointer-events: auto; }
+        .modal-content { 
+            background: var(--card-bg); width: 90%; max-width: 340px; border-radius: 20px; 
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2); transform: scale(0.9); 
+            transition: transform 0.3s ease; 
+        } 
+        #notice-modal.active .modal-content { transform: scale(1); } 
+        .modal-header { 
+            display: flex; justify-content: space-between; align-items: center; 
+            padding: 15px 20px; border-bottom: 1px solid var(--border-color); 
+        } 
+        .modal-header h3 { font-size: 18px; color: var(--text-dark); } 
+        .modal-header .close-btn { font-size: 20px; color: var(--text-light); cursor: pointer; } 
+        .modal-body { padding: 20px; } 
+        .modal-body ul { list-style: none; padding-left: 5px; } 
+        .modal-body li { margin-bottom: 10px; display: flex; align-items: flex-start; } 
+        .modal-body li i { color: var(--primary-color); margin-right: 10px; margin-top: 4px; }
+
+        /* Withdrawal Form Specific Styles */
+        .withdrawal-form .form-group {
+            margin-bottom: 15px;
+        }
+        .withdrawal-form label {
+            display: block;
+            margin-bottom: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--text-dark);
+        }
+        .withdrawal-form input[type="text"],
+        .withdrawal-form select,
+        .withdrawal-form textarea {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            font-size: 14px;
+            color: var(--text-dark);
+            background-color: var(--background-body);
+            transition: border-color 0.2s ease;
+        }
+        .withdrawal-form input[type="text"]:focus,
+        .withdrawal-form select:focus,
+        .withdrawal-form textarea:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px rgba(123, 31, 162, 0.2);
+        }
+        .withdrawal-form textarea {
+            min-height: 80px;
+            resize: vertical;
+        }
+        .withdrawal-form .submit-btn {
+            width: 100%;
+            padding: 14px;
+            background: var(--primary-color);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.3s ease;
+        }
+        .withdrawal-form .submit-btn:hover {
+            background: #9C27B0; /* Slightly darker purple on hover */
+        }
+        .telegram-info-display {
+            background: var(--light-primary);
+            color: var(--primary-color);
+            padding: 10px 15px;
+            border-radius: 10px;
+            font-weight: 700;
+            font-size: 15px;
+            text-align: center;
+            margin-top: 15px;
+        }
+    </style>
+</head>
+<body>
+    <div class="mobile-container">
+        <header class="page-header">
+            <a href="javascript:history.back()" class="back-btn"><i class="fas fa-arrow-left"></i></a>
+            <h2>Fworker</h2>
+        </header>
+        
+        <main class="guide-page-wrapper">
+            <!-- Horizontally scrollable tab navigation -->
+            <div class="task-tabs">
+                <button class="tab-btn active" data-target="tiktok-content">
+                    <i class="fab fa-tiktok"></i> TikTok
+                </button>
+                <button class="tab-btn" data-target="getlike-content">
+                    <i class="fas fa-thumbs-up"></i> GetLike
+                </button>
+                <button class="tab-btn" data-target="typing-job-content">
+                    <i class="fas fa-keyboard"></i> টাইপিং জব
+                </button>
+                <button class="tab-btn" data-target="withdrawal-content">
+                    <i class="fas fa-money-bill-transfer"></i> উত্তোলন
+                </button>
+            </div>
+
+            <div class="task-content-wrapper">
+                <!-- TikTok Content -->
+                <div id="tiktok-content" class="task-content active">
+                     <div class="info-card"><h3>🌟 টিকটক লাইক ফলো এর কাজ করুন এবং ইনকাম করুন🌟</h3></div>
+                    <div class="info-card">
+                        <h3>Step 1: একাউন্ট তৈরি করুন!</h3>
+                        <a href="https://tiktop-free.com/?ref=mdhasana017722" target="_blank" class="link-button"><i class="fas fa-user-plus"></i> <span>একাউন্ট লিংক</span></a>
+                        <a href="https://youtu.be/2oSicYCptgk?si=4n3MOB4_-vAH6Hbg" target="_blank" class="link-button"><i class="fab fa-youtube"></i> <span>ভিডিও দেখে একাউন্ট খুলুন</span></a>
+                    </div>
+                    <div class="info-card"><h3>Step 2: কাজ শুরু করুন!</h3><a href="https://youtu.be/32vt4PbeKVk?si=1CWQ4OtnH_lDtMyD" target="_blank" class="link-button"><i class="fab fa-youtube"></i> <span>কাজের সম্পূর্ণ গাইড ভিডিও</span></a></div>
+                    <div class="info-card"><h3>Step 3: ইনকাম তুলুন সহজেই!</h3><p>✅ মাত্র ৫০০ কয়েন হলেই টাকা তুলতে পারবেন — বিকাশ, রকেট, নগদে।</p></div>
+                    <div class="info-card notice-card">
+                        <h3><i class="fas fa-triangle-exclamation"></i> উইথড্র পেমেন্ট নাম্বার</h3>
+                        <p>এই নাম্বারেই উইথড্র করবেন। ভুল নাম্বারে টাকা গেলে দায় আমাদের না।</p>
+                        <div class="copy-wrapper"><span class="code" id="tiktok-withdraw-code">P1125786615</span><button class="copy-btn" data-copy-target="tiktok-withdraw-code">কপি</button></div>
+                    </div>
+                </div>
+                
+
+                <!-- GetLike Content -->
+                <div id="getlike-content" class="task-content">
+                     <div class="info-card"><h3>🌟 টিকটক, Instagram লাইক ফলো কমেন্ট এর কাজ করুন এবং ইনকাম করুন🌟</h3></div>
+                    <div class="info-card">
+                        <h3><i class="fas fa-user-plus"></i> একাউন্ট তৈরি করুন</h3>
+                        <a href="#" class="link-button">একাউন্ট তৈরি করার লিংক</a>
+                        <a href="#" class="link-button"><i class="fab fa-youtube"></i> ভিডিও দেখে একাউন্ট খুলুন</a>
+                    </div>
+                    <div class="info-card">
+                        <h3><i class="fas fa-photo-video"></i> সোশ্যাল মিডিয়া অ্যাড করুন</h3>
+                        <a href="#" class="link-button"><i class="fab fa-tiktok"></i> TikTok একাউন্ট কিভাবে অ্যাড করবেন</a>
+                        <a href="#" class="link-button"><i class="fab fa-instagram"></i> Instagram একাউন্ট কিভাবে অ্যাড করবেন</a>
+                    </div>
+                    <div class="info-card">
+                         <a href="#" class="link-button notice-btn" id="getlike-notice-btn">
+                            <i class="fas fa-triangle-exclamation"></i> গুরুত্বপূর্ণ নোটিশ
+                        </a>
+                    </div>
+                     <div class="info-card"><h3>ইনকাম তুলুন সহজেই!</h3><p>✅ মাত্র ১ ডলার হলেই টাকা তুলতে পারবেন — বিকাশ, নগদে।</p>
+                     অ্যাকাউন্ট নাম্বার <span class="code">P1125786615</span> সেম এই নাম্বারেই উত্তোলন করুন।</div>
+                </div>
+
+                <!-- Typing Job Content -->
+                <div id="typing-job-content" class="task-content">
+                    <div class="info-card">
+                        <h3><i class="fas fa-keyboard"></i> টাইপিং জবের সম্পূর্ণ গাইড</h3>
+                        <p>টাইপিং জবের মাধ্যমে ঘরে বসে সহজে ইনকাম করুন। নিচে দেওয়া ভিডিও এবং লিংক ব্যবহার করে শুরু করুন!</p>
+                    </div>
+                    <div class="info-card">
+                        <h3>Step 1: একাউন্ট তৈরি ও কাজ শুরু!</h3>
+                        <a href="#" target="_blank" class="link-button"><i class="fab fa-youtube"></i> <span>কাজের ভিডিও দেখুন</span></a>
+                        <a href="#" target="_blank" class="link-button"><i class="fas fa-user-plus"></i> <span>একাউন্ট তৈরি করুন</span></a>
+                    </div>
+                    <div class="info-card">
+                        <h3>Step 2: ইনকাম উত্তোলন</h3>
+                        <p>আপনার টাইপিং কাজের ইনকাম কিভাবে সহজে উত্তোলন করবেন, তার ভিডিও গাইড দেখুন।</p>
+                        <a href="#" target="_blank" class="link-button"><i class="fab fa-youtube"></i> <span>উত্তোলন ভিডিও দেখুন</span></a>
+                    </div>
+                </div>
+
+                <!-- Withdrawal Content -->
+                <div id="withdrawal-content" class="task-content">
+                    <div class="info-card notice-card">
+                        <h3><i class="fas fa-money-bill-wave"></i> টাকা উত্তোলন করুন</h3>
+                        <p>উত্তোলনের জন্য নিচে দেওয়া ফর্মে আপনার তথ্য পূরণ করুন। এই নাম্বারে টাকা পাঠাবে না।</p>
+                        <!-- Updated info for Telegram -->
+                        <div class="copy-wrapper"><span class="code" id="telegram-admin-id">P1125786615</span><button class="copy-btn" data-copy-target="telegram-admin-id">কপি</button></div>
+                        <p class="telegram-info-display">উত্তোলনের অনুরোধ ও স্ক্রিনশট পাঠাতে ক্লিক করুন:<br><a href="https://t.me/fworker_official" target="_blank" style="color: var(--primary-color); text-decoration: underline;">আমাদের টেলিগ্রাম চ্যানেলে</a></p>
+                    </div>
+                    <div class="info-card">
+                        <form id="withdrawal-form" class="withdrawal-form">
+                            <div class="form-group">
+                                <label for="user-name">আপনার নাম:</label>
+                                <input type="text" id="user-name" name="user-name" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="payment-method">কিসের টাকা উত্তোলন করবেন?</label>
+                                <select id="payment-method" name="payment-method" required>
+                                    <option value="">নির্বাচন করুন</option>
+                                    <option value="tiktok">TikTok</option>
+                                    <option value="getlike">GetLike</option>
+                                    <option value="typing-job">টাইপিং জব</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="amount">উত্তোলনের পরিমাণ (টাকা/কয়েন/ডলার):</label>
+                                <input type="text" id="amount" name="amount" required>
+                            </div>
+                             <div class="form-group">
+                                <label for="user-id">আপনার আইডি ইমেইল/ইউজারনেম/নাম্বার:</label>
+                                <input type="text" id="user-id" name="user-id" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="details">অন্যান্য বিস্তারিত (ঐচ্ছিক):</label>
+                                <textarea id="details" name="details"></textarea>
+                            </div>
+                            <!-- Image upload fields -->
+                            <div class="form-group">
+                                <label for="screenshot1">পেমেন্ট প্রুফ স্ক্রিনশট (১):</label>
+                                <input type="file" id="screenshot1" name="screenshot1" accept="image/*" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="screenshot2">অন্যান্য প্রয়োজনীয় স্ক্রিনশট (২):</label>
+                                <input type="file" id="screenshot2" name="screenshot2" accept="image/*">
+                            </div>
+
+                            <button type="submit" class="submit-btn"><i class="fab fa-telegram-plane"></i> টেলিগ্রাম-এ পাঠান</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="info-card">
+                <a href="#" class="link-button">
+                    <i class="fas fa-video"></i>
+                    <span>উইথড্র ভিডিও দেখুন</span>
+                </a>
+            </div>
+
+        </main>
+    </div>
+    
+    <!-- Notice Modal for GetLike (can be reused if needed) -->
+    <div id="notice-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>গুরুত্বপূর্ণ নোটিশ</h3>
+                <i class="fas fa-times close-btn" id="modal-close-btn"></i>
+            </div>
+            <div class="modal-body">
+                <ul>
+                    <li><i class="fas fa-check-circle"></i>আপনার আইডিতে কমপক্ষে ১০ জন ফলোয়ার থাকতে হবে।</li>
+                    <li><i class="fas fa-check-circle"></i>আপনার আইডিতে কমপক্ষে ১০টি ভিডিও আপলোড করা থাকতে হবে।</li>
+                    <li><i class="fas fa-check-circle"></i>আইডিটি কমপক্ষে ৪-৫ দিন পুরনো হতে হবে।</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            // Tab Switching Logic
+            const tabButtons = document.querySelectorAll('.tab-btn');
+            const tabContents = document.querySelectorAll('.task-content');
+            tabButtons.forEach(button => {
+                button.addEventListener('click', () => {
+                    const targetId = button.dataset.target;
+                    tabButtons.forEach(btn => btn.classList.remove('active'));
+                    button.classList.add('active');
+                    tabContents.forEach(content => {
+                        content.id === targetId ? content.classList.add('active') : content.classList.remove('active');
+                    });
+                });
+            });
+
+            // Copy Button Logic
+            document.querySelectorAll('.copy-btn').forEach(button => {
+                button.addEventListener('click', function() {
+                    const textToCopy = document.getElementById(this.dataset.copyTarget).textContent;
+                    navigator.clipboard.writeText(textToCopy).then(() => {
+                        this.textContent = 'কপি হয়েছে!';
+                        setTimeout(() => { this.textContent = 'কপি'; }, 2000);
+                    }).catch(err => {
+                        console.error('Failed to copy: ', err);
+                    });
+                });
+            });
+
+            // Modal Logic for GetLike (or other notices)
+            const noticeModal = document.getElementById('notice-modal');
+            const getLikeOpenBtn = document.getElementById('getlike-notice-btn');
+            const modalCloseBtn = document.getElementById('modal-close-btn');
+
+            if(noticeModal && getLikeOpenBtn && modalCloseBtn) {
+                 getLikeOpenBtn.addEventListener('click', (e) => { e.preventDefault(); noticeModal.classList.add('active'); });
+                 modalCloseBtn.addEventListener('click', () => { noticeModal.classList.remove('active'); });
+                 noticeModal.addEventListener('click', (e) => { if(e.target === noticeModal) noticeModal.classList.remove('active'); });
+            }
+
+            // Withdrawal Form Telegram Integration
+            const withdrawalForm = document.getElementById('withdrawal-form');
+            if (withdrawalForm) {
+                withdrawalForm.addEventListener('submit', async function(e) {
+                    e.preventDefault();
+
+                    const BOT_TOKEN = '8342598247:AAHeMXdT0du_fgNnqbfW5JK84i5KI_1LwEY'; // Your Bot Token
+                    const CHAT_ID = '-1002417686942'; // Your Chat ID
+                    const TELEGRAM_API_URL = `https://api.telegram.org/bot${BOT_TOKEN}/`;
+
+                    const userName = document.getElementById('user-name').value;
+                    const paymentMethod = document.getElementById('payment-method').value;
+                    const amount = document.getElementById('amount').value;
+                    const userId = document.getElementById('user-id').value;
+                    const details = document.getElementById('details').value;
+                    const screenshot1File = document.getElementById('screenshot1').files[0];
+                    const screenshot2File = document.getElementById('screenshot2').files[0];
+
+                    let message = `*নতুন উত্তোলন অনুরোধ (Fworker App):*\n`;
+                    message += `*নাম:* ${userName}\n`;
+                    message += `*কাজের ধরন:* ${paymentMethod}\n`;
+                    message += `*পরিমাণ:* ${amount}\n`;
+                    message += `*আপনার আইডি (ইমেইল/ইউজারনেম/নাম্বার):* ${userId}\n`;
+                    if (details) {
+                        message += `*বিস্তারিত:* ${details}\n`;
+                    }
+
+                    try {
+                        let media = [];
+                        
+                        // Upload screenshot 1
+                        if (screenshot1File) {
+                            const formData1 = new FormData();
+                            formData1.append('chat_id', CHAT_ID);
+                            formData1.append('photo', screenshot1File);
+                            const response1 = await fetch(`${TELEGRAM_API_URL}sendPhoto`, {
+                                method: 'POST',
+                                body: formData1
+                            });
+                            const data1 = await response1.json();
+                            if (!data1.ok) {
+                                throw new Error(`Error sending photo 1: ${data1.description}`);
+                            }
+                            media.push({ type: 'photo', media: data1.result.photo[0].file_id });
+                        }
+
+                        // Upload screenshot 2
+                        if (screenshot2File) {
+                            const formData2 = new FormData();
+                            formData2.append('chat_id', CHAT_ID);
+                            formData2.append('photo', screenshot2File);
+                            const response2 = await fetch(`${TELEGRAM_API_URL}sendPhoto`, {
+                                method: 'POST',
+                                body: formData2
+                            });
+                            const data2 = await response2.json();
+                            if (!data2.ok) {
+                                throw new Error(`Error sending photo 2: ${data2.description}`);
+                            }
+                            media.push({ type: 'photo', media: data2.result.photo[0].file_id });
+                        }
+
+                        // Send the message with caption for the first image, or as a standalone message
+                        if (media.length > 0) {
+                            // If there are images, send them as a media group, and then the text message separately
+                            // Or, if only one image, use the caption directly.
+                            // For two images and text below, we'll send the images first then the text.
+
+                            if (media.length === 1) {
+                                // If only one image, send it with the text as caption
+                                const formData = new FormData();
+                                formData.append('chat_id', CHAT_ID);
+                                formData.append('photo', screenshot1File); // Use the original file for captioning
+                                formData.append('caption', message);
+                                formData.append('parse_mode', 'Markdown');
+                                
+                                const response = await fetch(`${TELEGRAM_API_URL}sendPhoto`, {
+                                    method: 'POST',
+                                    body: formData
+                                });
+                                const data = await response.json();
+                                if (!data.ok) {
+                                    throw new Error(`Error sending photo with caption: ${data.description}`);
+                                }
+                            } else if (media.length === 2) {
+                                // For two images, send them as a media group
+                                const mediaGroup = [
+                                    { type: 'photo', media: media[0].media },
+                                    { type: 'photo', media: media[1].media }
+                                ];
+                                const responseMediaGroup = await fetch(`${TELEGRAM_API_URL}sendMediaGroup`, {
+                                    method: 'POST',
+                                    headers: { 'Content-Type': 'application/json' },
+                                    body: JSON.stringify({
+                                        chat_id: CHAT_ID,
+                                        media: mediaGroup
+                                    })
+                                });
+                                const dataMediaGroup = await responseMediaGroup.json();
+                                if (!dataMediaGroup.ok) {
+                                    throw new Error(`Error sending media group: ${dataMediaGroup.description}`);
+                                }
+
+                                // Then send the text message separately
+                                const responseMessage = await fetch(`${TELEGRAM_API_URL}sendMessage`, {
+                                    method: 'POST',
+                                    headers: { 'Content-Type': 'application/json' },
+                                    body: JSON.stringify({
+                                        chat_id: CHAT_ID,
+                                        text: message,
+                                        parse_mode: 'Markdown'
+                                    })
+                                });
+                                const dataMessage = await responseMessage.json();
+                                if (!dataMessage.ok) {
+                                    throw new Error(`Error sending message: ${dataMessage.description}`);
+                                }
+                            }
+                        } else {
+                            // If no images, just send the text message
+                            const responseMessage = await fetch(`${TELEGRAM_API_URL}sendMessage`, {
+                                method: 'POST',
+                                headers: { 'Content-Type': 'application/json' },
+                                body: JSON.stringify({
+                                    chat_id: CHAT_ID,
+                                    text: message,
+                                    parse_mode: 'Markdown'
+                                })
+                            });
+                            const dataMessage = await responseMessage.json();
+                            if (!dataMessage.ok) {
+                                throw new Error(`Error sending message: ${dataMessage.description}`);
+                            }
+                        }
+                        
+                        alert('আপনার উত্তোলনের অনুরোধটি সফলভাবে পাঠানো হয়েছে!');
+                        withdrawalForm.reset(); // Clear the form
+                    } catch (error) {
+                        console.error('Error sending withdrawal request:', error);
+                        alert(`উত্তোলন অনুরোধ পাঠাতে ব্যর্থ হয়েছে: ${error.message}`);
+                    }
+                });
+            }
+        });
+
+        // Theme toggle logic (optional, if you want to implement dark/light theme switch)
+        function toggleTheme() {
+            const html = document.documentElement;
+            html.dataset.theme = html.dataset.theme === 'light' ? 'dark' : 'light';
+        }
+    </script>
+</body>
+</html>
